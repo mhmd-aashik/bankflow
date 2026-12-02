@@ -31,4 +31,8 @@ export class AccountClient {
 
     return data;
   }
+
+  async refund(accountId: string, amount: number) {
+    return this.credit(accountId, amount);
+  }
 }
