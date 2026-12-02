@@ -1,0 +1,100 @@
+name: bankflow
+
+x-postgres: &postgres
+  image: postgres:17-alpine
+  restart: unless-stopped
+  networks:
+    - bankflow-network
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U bankflow']
+    interval: 5s
+    timeout: 5s
+    retries: 5
+
+services:
+  transfer-db:
+    <<: *postgres
+    container_name: bankflow-transfer-db
+    environment:
+      POSTGRES_USER: bankflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: transfer_db
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - transfer-data:/var/lib/postgresql/data
+
+  account-db:
+    <<: *postgres
+    container_name: bankflow-account-db
+    environment:
+      POSTGRES_USER: bankflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: account_db
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - account-data:/var/lib/postgresql/data
+
+  ledger-db:
+    <<: *postgres
+    container_name: bankflow-ledger-db
+    environment:
+      POSTGRES_USER: bankflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ledger_db
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - ledger-data:/var/lib/postgresql/data
+
+  notification-db:
+    <<: *postgres
+    container_name: bankflow-notification-db
+    environment:
+      POSTGRES_USER: bankflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: notification_db
+    ports:
+      - '127.0.0.1:5436:5432'
+    volumes:
+      - notification-data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: bankflow-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: bankflow
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - '127.0.0.1:5672:5672'
+      - '127.0.0.1:15672:15672'
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - bankflow-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: bankflow-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis-data:/data
+    networks:
+      - bankflow-network
+
+volumes:
+  transfer-data:
+  account-data:
+  ledger-data:
+  notification-data:
+  rabbitmq-data:
+  redis-data:
+
+networks:
+  bankflow-network:
+    driver: bridge
