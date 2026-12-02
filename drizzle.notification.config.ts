@@ -4,9 +4,9 @@ import { defineConfig } from 'drizzle-kit';
 export default defineConfig({
   dialect: 'postgresql',
 
-  schema: './apps/account-service/src/database/schema.ts',
+  schema: './apps/notification-service/src/database/schema.ts',
 
-  out: './apps/account-service/drizzle',
+  out: './apps/notification-service/drizzle',
 
   dbCredentials: {
     url: process.env.NOTIFICATION_DATABASE_URL!,

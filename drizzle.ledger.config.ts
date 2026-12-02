@@ -4,9 +4,9 @@ import { defineConfig } from 'drizzle-kit';
 export default defineConfig({
   dialect: 'postgresql',
 
-  schema: './apps/account-service/src/database/schema.ts',
+  schema: './apps/ledger-service/src/database/schema.ts',
 
-  out: './apps/account-service/drizzle',
+  out: './apps/ledger-service/drizzle',
 
   dbCredentials: {
     url: process.env.LEDGER_DATABASE_URL!,
