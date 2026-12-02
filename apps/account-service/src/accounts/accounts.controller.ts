@@ -9,6 +9,7 @@ import {
 
 import { AccountsService } from './accounts.service.js';
 import { CreateAccountDto } from './dto/create-account.dto.js';
+import { UpdateBalanceDto } from './dto/update-balance.dto.js';
 
 @Controller('accounts')
 export class AccountsController {
@@ -27,5 +28,18 @@ export class AccountsController {
   @Get(':id')
   findById(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.findById(id);
+  }
+
+  @Post(':id/debit')
+  debit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBalanceDto) {
+    return this.service.debit(id, dto.amount);
+  }
+
+  @Post(':id/credit')
+  credit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateBalanceDto,
+  ) {
+    return this.service.credit(id, dto.amount);
   }
 }

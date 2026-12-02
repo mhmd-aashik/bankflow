@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { eq } from 'drizzle-orm';
+import { and, eq, gte, lte, sql } from 'drizzle-orm';
 
 import { DATABASE } from '../../database/database.module.js';
 import * as schema from '../../database/schema.js';
@@ -40,5 +40,44 @@ export class AccountRepository {
 
   async findAll(): Promise<Account[]> {
     return this.db.select().from(schema.accounts);
+  }
+
+  async debit(id: string, amount: number) {
+    const [account] = await this.db
+      .update(schema.accounts)
+      .set({
+        balance: sql`${schema.accounts.balance} - ${amount}`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(schema.accounts.id, id),
+          gte(schema.accounts.balance, amount),
+        ),
+      )
+      .returning();
+  
+    return account ?? null;
+  }
+  
+  async credit(id: string, amount: number) {
+    const [account] = await this.db
+      .update(schema.accounts)
+      .set({
+        balance: sql`${schema.accounts.balance} + ${amount}`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(schema.accounts.id, id),
+          lte(
+            schema.accounts.balance,
+            Number.MAX_SAFE_INTEGER - amount,
+          ),
+        ),
+      )
+      .returning();
+  
+    return account ?? null;
   }
 }
