@@ -7,6 +7,7 @@ import { TransfersController } from './transfers.controller.js';
 import { TransfersService } from './transfers.service.js';
 import { TransferOrchestrator } from './transfer.orchestrator.js';
 import { TransferRepository } from './repositories/transfer.repository.js';
+import { TransferRecoveryService } from './transfer-recovery.service.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { TransferRepository } from './repositories/transfer.repository.js';
     TransferOrchestrator,
     TransferRepository,
     AccountClient,
+    TransferRecoveryService,
   ],
 })
 export class TransfersModule {}

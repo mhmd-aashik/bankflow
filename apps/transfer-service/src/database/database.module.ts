@@ -37,6 +37,6 @@ class DatabaseLifecycle implements OnModuleDestroy {
     },
     DatabaseLifecycle,
   ],
-  exports: [DATABASE],
+  exports: [DATABASE, DATABASE_POOL],
 })
 export class DatabaseModule {}

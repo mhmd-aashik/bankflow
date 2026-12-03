@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt } from 'drizzle-orm';
 
-import { DATABASE } from '../../database/database.module.js';
+import { DATABASE, DATABASE_POOL } from '../../database/database.module.js';
 import * as schema from '../../database/schema.js';
 import { CreateTransferDto } from '../dto/create-transfer.dto.js';
+import { Pool } from 'pg';
 
 type TransferStatus = (typeof schema.transferStatus.enumValues)[number];
 
@@ -13,6 +14,9 @@ export class TransferRepository {
   constructor(
     @Inject(DATABASE)
     private readonly db: NodePgDatabase<typeof schema>,
+
+    @Inject(DATABASE_POOL)
+    private readonly pool: Pool,
   ) {}
 
   async create(
@@ -71,5 +75,94 @@ export class TransferRepository {
       .limit(1);
 
     return transfer ?? null;
+  }
+
+  async findRecoverableTransfers() {
+    const cutoff = new Date(Date.now() - 30_000);
+
+    return this.db
+      .select()
+      .from(schema.transfers)
+      .where(
+        and(
+          inArray(schema.transfers.status, [
+            'PENDING',
+            'DEBITED',
+            'CREDITED',
+            'COMPENSATING',
+          ]),
+          lt(schema.transfers.updatedAt, cutoff),
+        ),
+      )
+      .orderBy(asc(schema.transfers.updatedAt))
+      .limit(20);
+  }
+
+  async transition(
+    id: string,
+    expectedStatus: TransferStatus,
+    nextStatus: TransferStatus,
+  ) {
+    const [transfer] = await this.db
+      .update(schema.transfers)
+      .set({
+        status: nextStatus,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(schema.transfers.id, id),
+          eq(schema.transfers.status, expectedStatus),
+        ),
+      )
+      .returning();
+
+    if (!transfer) {
+      throw new Error(`Invalid transition: ${expectedStatus} -> ${nextStatus}`);
+    }
+
+    return transfer;
+  }
+
+  async withTransferLock<T>(
+    transferId: string,
+    callback: () => Promise<T>,
+  ): Promise<T | null> {
+    const client = await this.pool.connect();
+
+    let acquired = false;
+    let destroy = false;
+
+    try {
+      const result = await client.query(
+        `SELECT pg_try_advisory_lock(
+          hashtextextended($1::text, 0)
+        ) AS acquired`,
+        [transferId],
+      );
+
+      acquired = result.rows[0].acquired;
+
+      if (!acquired) {
+        return null;
+      }
+
+      return await callback();
+    } finally {
+      try {
+        if (acquired) {
+          await client.query(
+            `SELECT pg_advisory_unlock(
+              hashtextextended($1::text, 0)
+            )`,
+            [transferId],
+          );
+        }
+      } catch {
+        destroy = true;
+      } finally {
+        client.release(destroy);
+      }
+    }
   }
 }
