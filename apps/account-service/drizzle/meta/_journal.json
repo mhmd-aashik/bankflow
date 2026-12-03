@@ -8,6 +8,13 @@
       "when": 1796212903383,
       "tag": "0000_neat_darwin",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796290621049,
+      "tag": "0001_bitter_mojo",
+      "breakpoints": true
     }
   ]
 }

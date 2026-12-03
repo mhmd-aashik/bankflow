@@ -25,3 +25,27 @@ export const accounts = pgTable(
   },
   (table) => [check('balance_non_negative', sql`${table.balance} >= 0`)],
 );
+
+export const accountOperations = pgTable('account_operations', {
+  operationId: varchar('operation_id', {
+    length: 100,
+  }).primaryKey(),
+
+  accountId: uuid('account_id')
+    .notNull()
+    .references(() => accounts.id),
+
+  amount: bigint('amount', {
+    mode: 'number',
+  }).notNull(),
+
+  type: varchar('type', {
+    length: 20,
+  }).notNull(),
+
+  balanceAfter: bigint('balance_after', {
+    mode: 'number',
+  }),
+
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

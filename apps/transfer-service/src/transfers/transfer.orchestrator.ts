@@ -28,7 +28,11 @@ export class TransferOrchestrator {
 
     // Step 1: Deduct money from the sender's account.
     try {
-      await this.accountClient.debit(dto.senderId, dto.amount);
+      await this.accountClient.debit(
+        dto.senderId,
+        dto.amount,
+        `${transfer.id}:debit`,
+      );
     } catch (error) {
       // Mark the transfer as FAILED if the debit is definitively rejected.
       if (this.isDefinitiveRejection(error)) {
@@ -46,7 +50,11 @@ export class TransferOrchestrator {
 
     // Step 2: Deposit money into the receiver's account.
     try {
-      await this.accountClient.credit(dto.receiverId, dto.amount);
+      await this.accountClient.credit(
+        dto.receiverId,
+        dto.amount,
+        `${transfer.id}:credit`,
+      );
     } catch (error) {
       // Compensate the sender's debit if the credit is definitively rejected.
       if (this.isDefinitiveRejection(error)) {
@@ -86,7 +94,7 @@ export class TransferOrchestrator {
 
     // Refund the previously deducted amount to the sender.
     try {
-      await this.accountClient.refund(senderId, amount);
+      await this.accountClient.refund(senderId, amount, `${transferId}:refund`);
     } catch {
       // Require reconciliation to avoid potentially duplicate refunds.
       return this.interrupted(transferId);

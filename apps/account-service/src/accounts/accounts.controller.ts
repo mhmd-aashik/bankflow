@@ -32,7 +32,7 @@ export class AccountsController {
 
   @Post(':id/debit')
   debit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBalanceDto) {
-    return this.service.debit(id, dto.amount);
+    return this.service.debit(id, dto.amount, dto.operationId);
   }
 
   @Post(':id/credit')
@@ -40,6 +40,14 @@ export class AccountsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateBalanceDto,
   ) {
-    return this.service.credit(id, dto.amount);
+    return this.service.credit(id, dto.amount, dto.operationId);
+  }
+
+  @Post(':id/refund')
+  refund(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateBalanceDto,
+  ) {
+    return this.service.refund(id, dto.amount, dto.operationId);
   }
 }

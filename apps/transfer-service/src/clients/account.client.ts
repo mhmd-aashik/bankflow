@@ -14,25 +14,31 @@ export class AccountClient {
     this.baseUrl = config.getOrThrow<string>('ACCOUNT_SERVICE_URL');
   }
 
-  async debit(accountId: string, amount: number) {
+  private async executeOperation(
+    accountId: string,
+    amount: number,
+    operationId: string,
+    operation: 'debit' | 'credit' | 'refund',
+  ) {
     const { data } = await firstValueFrom(
-      this.http.post(`${this.baseUrl}/accounts/${accountId}/debit`, { amount }),
-    );
-
-    return data;
-  }
-
-  async credit(accountId: string, amount: number) {
-    const { data } = await firstValueFrom(
-      this.http.post(`${this.baseUrl}/accounts/${accountId}/credit`, {
+      this.http.post(`${this.baseUrl}/accounts/${accountId}/${operation}`, {
         amount,
+        operationId,
       }),
     );
 
     return data;
   }
 
-  async refund(accountId: string, amount: number) {
-    return this.credit(accountId, amount);
+  async debit(accountId: string, amount: number, operationId: string) {
+    return this.executeOperation(accountId, amount, operationId, 'debit');
+  }
+
+  async credit(accountId: string, amount: number, operationId: string) {
+    return this.executeOperation(accountId, amount, operationId, 'credit');
+  }
+
+  async refund(accountId: string, amount: number, operationId: string) {
+    return this.executeOperation(accountId, amount, operationId, 'refund');
   }
 }

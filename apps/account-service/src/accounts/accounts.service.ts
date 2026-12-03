@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { AccountRepository } from './repositories/account.repository.js';
 import { CreateAccountDto } from './dto/create-account.dto.js';
@@ -29,27 +25,15 @@ export class AccountsService {
     return account;
   }
 
-  async debit(id: string, amount: number) {
-    const account = await this.repository.debit(id, amount);
-
-    if (!account) {
-      throw new BadRequestException(
-        'Account not found or insufficient balance',
-      );
-    }
-
-    return account;
+  async debit(id: string, amount: number, operationId: string) {
+    return this.repository.applyOperation(id, amount, operationId, 'DEBIT');
   }
 
-  async credit(id: string, amount: number) {
-    const account = await this.repository.credit(id, amount);
+  async credit(id: string, amount: number, operationId: string) {
+    return this.repository.applyOperation(id, amount, operationId, 'CREDIT');
+  }
 
-    if (!account) {
-      throw new BadRequestException(
-        'Account not found or balance limit exceeded',
-      );
-    }
-
-    return account;
+  async refund(id: string, amount: number, operationId: string) {
+    return this.repository.applyOperation(id, amount, operationId, 'REFUND');
   }
 }
