@@ -1,0 +1,85 @@
+_format_version: '3.0'
+_transform: true
+
+services:
+  - name: account-service
+    url: http://host.docker.internal:3002
+
+    connect_timeout: 5000
+    read_timeout: 10000
+    write_timeout: 10000
+    retries: 0
+
+    routes:
+      - name: accounts-route
+        paths:
+          - /api/v1/accounts
+
+        methods:
+          - GET
+          - POST
+
+        strip_path: true
+
+        plugins:
+          - name: request-transformer
+            config:
+              replace:
+                uri: /accounts
+
+      - name: account-by-id-route
+        paths:
+          - '~/api/v1/accounts/(?<id>[0-9a-fA-F-]{36})$'
+
+        methods:
+          - GET
+
+        regex_priority: 10
+        strip_path: true
+
+        plugins:
+          - name: request-transformer
+            config:
+              replace:
+                uri: '/accounts/$(uri_captures["id"])'
+
+  - name: transfer-service
+    url: http://host.docker.internal:3001
+
+    connect_timeout: 5000
+    read_timeout: 20000
+    write_timeout: 10000
+    retries: 0
+
+    routes:
+      - name: transfers-route
+        paths:
+          - '~/api/v1/transfers$'
+
+        methods:
+          - GET
+          - POST
+
+        strip_path: true
+
+        plugins:
+          - name: request-transformer
+            config:
+              replace:
+                uri: /transfers
+
+      - name: transfer-by-id-route
+        paths:
+          - '~/api/v1/transfers/(?<id>[0-9a-fA-F-]{36})$'
+
+        methods:
+          - GET
+
+        regex_priority: 10
+        strip_path: true
+
+        plugins:
+          - name: request-transformer
+            config:
+              replace:
+                uri: '/transfers/$(uri_captures["id"])'
