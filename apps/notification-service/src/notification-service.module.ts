@@ -3,6 +3,7 @@ import { NotificationServiceController } from './notification-service.controller
 import { NotificationServiceService } from './notification-service.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { MailModule } from './mail/mail.module.js';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     }),
 
     NotificationsModule,
+    MailModule,
   ],
   controllers: [NotificationServiceController],
   providers: [NotificationServiceService],
