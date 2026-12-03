@@ -165,4 +165,41 @@ export class TransferRepository {
       }
     }
   }
+
+  async completeWithOutbox(transferId: string) {
+    return this.db.transaction(async (tx) => {
+      const [transfer] = await tx
+        .update(schema.transfers)
+        .set({
+          status: 'COMPLETED',
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(schema.transfers.id, transferId),
+            eq(schema.transfers.status, 'CREDITED'),
+          ),
+        )
+        .returning();
+
+      if (!transfer) {
+        throw new Error('Transfer cannot be completed');
+      }
+
+      await tx.insert(schema.outboxEvents).values({
+        aggregateId: transfer.id,
+        eventType: 'transfer.completed',
+        payload: {
+          transferId: transfer.id,
+          senderId: transfer.senderId,
+          receiverId: transfer.receiverId,
+          amount: transfer.amount,
+          currency: transfer.currency,
+          completedAt: new Date().toISOString(),
+        },
+      });
+
+      return transfer;
+    });
+  }
 }

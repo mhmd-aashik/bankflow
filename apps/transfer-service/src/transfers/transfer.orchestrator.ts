@@ -65,11 +65,7 @@ export class TransferOrchestrator {
 
         // Checkpoint CREDITED: Finalize the transfer without repeating financial operations.
         case 'CREDITED':
-          transfer = await this.repository.transition(
-            transfer.id,
-            'CREDITED',
-            'COMPLETED',
-          );
+          transfer = await this.repository.completeWithOutbox(transfer.id);
           break;
 
         // Checkpoint COMPENSATING: Resume the sender refund operation.
