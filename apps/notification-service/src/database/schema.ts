@@ -13,3 +13,9 @@ export const notifications = pgTable('notifications', {
 
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const processedEvents = pgTable('processed_events', {
+  eventId: uuid('event_id').primaryKey(),
+
+  processedAt: timestamp('processed_at').defaultNow().notNull(),
+});
