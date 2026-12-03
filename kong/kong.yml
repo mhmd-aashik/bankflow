@@ -85,6 +85,7 @@ services:
                 uri: '/transfers/$(uri_captures["id"])'
 
 plugins:
+  # Account Service: Allow 60 requests per minute per consumer.
   - name: rate-limiting
     service: account-service
     config:
@@ -93,6 +94,7 @@ plugins:
       limit_by: consumer
       hide_client_headers: false
 
+  # Transfer Service: Allow 10 requests per minute per consumer.
   - name: rate-limiting
     service: transfer-service
     config:
@@ -101,22 +103,7 @@ plugins:
       limit_by: consumer
       hide_client_headers: false
 
-  - name: rate-limiting
-    service: account-service
-    config:
-      minute: 60
-      policy: local
-      limit_by: ip
-      hide_client_headers: false
-
-  - name: rate-limiting
-    service: transfer-service
-    config:
-      minute: 10
-      policy: local
-      limit_by: ip
-      hide_client_headers: false
-
+  # CORS: Allow requests from approved frontend origins.
   - name: cors
     config:
       origins:
@@ -144,6 +131,7 @@ plugins:
       max_age: 3600
       preflight_continue: false
 
+  # API Key Authentication: Protect all gateway routes.
   - name: key-auth
     config:
       key_names:
@@ -155,6 +143,14 @@ plugins:
 
       hide_credentials: true
       run_on_preflight: false
+
+  - name: prometheus
+    config:
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+      per_consumer: true
 
 consumers:
   - username: bankflow-client
