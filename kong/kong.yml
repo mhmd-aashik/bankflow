@@ -86,19 +86,34 @@ services:
 
 plugins:
   # Account Service: Allow 60 requests per minute per consumer.
+  # - name: rate-limiting
+  #   service: account-service
+  #   config:
+  #     minute: 60
+  #     policy: local
+  #     limit_by: consumer
+  #     hide_client_headers: false
+
+  # # Transfer Service: Allow 10 requests per minute per consumer.
+  # - name: rate-limiting
+  #   service: transfer-service
+  #   config:
+  #     minute: 10
+  #     policy: local
+  #     limit_by: consumer
+  #     hide_client_headers: false
   - name: rate-limiting
     service: account-service
     config:
-      minute: 60
+      minute: 100000
       policy: local
       limit_by: consumer
       hide_client_headers: false
 
-  # Transfer Service: Allow 10 requests per minute per consumer.
   - name: rate-limiting
     service: transfer-service
     config:
-      minute: 10
+      minute: 100000
       policy: local
       limit_by: consumer
       hide_client_headers: false
