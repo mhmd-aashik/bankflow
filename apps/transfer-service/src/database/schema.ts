@@ -30,6 +30,14 @@ export const transfers = pgTable('transfers', {
 
   status: transferStatus('status').default('PENDING').notNull(),
 
+  idempotencyKey: varchar('idempotency_key', {
+    length: 100,
+  }).unique(),
+  
+  requestHash: varchar('request_hash', {
+    length: 64,
+  }),
+
   createdAt: timestamp('created_at').defaultNow().notNull(),
 
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

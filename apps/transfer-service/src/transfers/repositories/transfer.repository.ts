@@ -15,14 +15,23 @@ export class TransferRepository {
     private readonly db: NodePgDatabase<typeof schema>,
   ) {}
 
-  async create(data: CreateTransferDto) {
+  async create(
+    data: CreateTransferDto,
+    idempotencyKey: string,
+    requestHash: string,
+  ) {
     const [transfer] = await this.db
       .insert(schema.transfers)
       .values({
         ...data,
         status: 'PENDING',
+        idempotencyKey,
+        requestHash,
       })
-      .returning();
+      .returning()
+      .onConflictDoNothing({
+        target: schema.transfers.idempotencyKey,
+      });
 
     return transfer;
   }
@@ -52,5 +61,15 @@ export class TransferRepository {
 
   async findAll() {
     return this.db.select().from(schema.transfers);
+  }
+
+  async findByIdempotencyKey(key: string) {
+    const [transfer] = await this.db
+      .select()
+      .from(schema.transfers)
+      .where(eq(schema.transfers.idempotencyKey, key))
+      .limit(1);
+
+    return transfer ?? null;
   }
 }

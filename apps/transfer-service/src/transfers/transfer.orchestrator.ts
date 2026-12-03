@@ -8,7 +8,7 @@ import { isAxiosError } from 'axios';
 
 import { TransferRepository } from './repositories/transfer.repository.js';
 import { AccountClient } from '../clients/account.client.js';
-import { CreateTransferDto } from './dto/create-transfer.dto.js';
+import { transfers } from '../database/schema.js';
 
 // Coordinates distributed transfers using the Saga Orchestration pattern.
 @Injectable()
@@ -20,9 +20,9 @@ export class TransferOrchestrator {
     private readonly accountClient: AccountClient,
   ) {}
 
-  async execute(dto: CreateTransferDto) {
+  async execute(transfer: typeof transfers.$inferSelect) {
     // Create a transfer record with the initial PENDING status.
-    const transfer = await this.repository.create(dto);
+    const dto = transfer;
 
     this.logger.log(`${transfer.id}: PENDING`);
 
