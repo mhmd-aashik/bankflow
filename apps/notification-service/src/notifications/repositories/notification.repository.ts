@@ -73,4 +73,21 @@ export class NotificationRepository {
       .from(schema.notifications)
       .where(eq(schema.notifications.accountId, accountId));
   }
+
+  async findPending() {
+    return this.db
+      .select()
+      .from(schema.notifications)
+      .where(eq(schema.notifications.status, 'PENDING'))
+      .limit(20);
+  }
+
+  async markSent(id: string) {
+    await this.db
+      .update(schema.notifications)
+      .set({
+        status: 'SENT',
+      })
+      .where(eq(schema.notifications.id, id));
+  }
 }
