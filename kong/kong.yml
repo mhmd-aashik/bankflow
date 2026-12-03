@@ -155,4 +155,4 @@ plugins:
 consumers:
   - username: bankflow-client
     keyauth_credentials:
-      - key: fb4ff588773e44a48a584b4ce8ef156e9c05d14b432bc9e55acf4015e8233eae
+      - key: bankflow-local-dev-key
