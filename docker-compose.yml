@@ -97,6 +97,39 @@ services:
     networks:
       - bankflow-network
 
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: bankflow-prometheus
+    restart: unless-stopped
+
+    ports:
+      - '127.0.0.1:9090:9090'
+
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+    networks:
+      - bankflow-network
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: bankflow-grafana
+    restart: unless-stopped
+
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+
+    ports:
+      - '127.0.0.1:3005:3000'
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+    networks:
+      - bankflow-network
+
   kong:
     image: kong:3.9
     container_name: bankflow-kong
@@ -130,6 +163,8 @@ volumes:
   notification-data:
   rabbitmq-data:
   redis-data:
+  prometheus-data:
+  grafana-data:
 
 networks:
   bankflow-network:
