@@ -4,6 +4,7 @@ import { TransferServiceService } from './transfer-service.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { TransfersModule } from './transfers/transfers.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { OutboxModule } from './outbox/outbox.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     ScheduleModule.forRoot(),
 
     TransfersModule,
+    OutboxModule,
   ],
   controllers: [TransferServiceController],
   providers: [TransferServiceService],
