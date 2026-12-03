@@ -100,3 +100,46 @@ plugins:
       policy: local
       limit_by: ip
       hide_client_headers: false
+
+  - name: rate-limiting
+    service: account-service
+    config:
+      minute: 60
+      policy: local
+      limit_by: ip
+      hide_client_headers: false
+
+  - name: rate-limiting
+    service: transfer-service
+    config:
+      minute: 10
+      policy: local
+      limit_by: ip
+      hide_client_headers: false
+
+  - name: cors
+    config:
+      origins:
+        - http://localhost:3000
+        - http://localhost:5173
+
+      methods:
+        - GET
+        - POST
+        - OPTIONS
+
+      headers:
+        - Accept
+        - Content-Type
+        - Authorization
+        - Idempotency-Key
+        - X-API-Key
+
+      exposed_headers:
+        - X-RateLimit-Limit-Minute
+        - X-RateLimit-Remaining-Minute
+        - Retry-After
+
+      credentials: false
+      max_age: 3600
+      preflight_continue: false
