@@ -90,7 +90,7 @@ plugins:
     config:
       minute: 60
       policy: local
-      limit_by: ip
+      limit_by: consumer
       hide_client_headers: false
 
   - name: rate-limiting
@@ -98,7 +98,7 @@ plugins:
     config:
       minute: 10
       policy: local
-      limit_by: ip
+      limit_by: consumer
       hide_client_headers: false
 
   - name: rate-limiting
@@ -143,3 +143,20 @@ plugins:
       credentials: false
       max_age: 3600
       preflight_continue: false
+
+  - name: key-auth
+    config:
+      key_names:
+        - X-API-Key
+
+      key_in_header: true
+      key_in_query: false
+      key_in_body: false
+
+      hide_credentials: true
+      run_on_preflight: false
+
+consumers:
+  - username: bankflow-client
+    keyauth_credentials:
+      - key: fb4ff588773e44a48a584b4ce8ef156e9c05d14b432bc9e55acf4015e8233eae
